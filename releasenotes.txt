@@ -1,3 +1,5 @@
+V.1.0.10 +
+- fix: reset player state when returning to lobby
 v1.0.7 +
 - Update dependencies
 v1.0.0 +
