@@ -66,22 +66,26 @@ public class Initializer
         // Set the loading screen flag accordingly
         SharedData.IsInLoadingScreen = sceneName == "LoadingScreen";
 
-        // If in the main menu, reset the game-related shared data
-        if (SharedData.IsInMainMenu)
+        // Player is in game if the build index is greater than 5 (assuming build index 0-5 are non-game scenes)
+        SharedData.IsInGame =
+            buildIndex > 6 &&
+            !SharedData.IsInLobby &&
+            !SharedData.IsInMainMenu &&
+            !SharedData.IsInLoadingScreen;
+
+        // If not in game, reset the game-related shared data
+        if (!SharedData.IsInGame)
         {
-            SharedData.IsInGame = false;
-            SharedData.IsInLobby = false;
             SharedData.Player = null;
             SharedData.CharacterController = null;
             SharedData.PlayerController = null;
+            SharedData.Players = null;
+
             SharedData.HasInitialized = false;
-            SharedData.IsInLoadingScreen = false;
             CoroutineStarted = false;
+
+            PlayerDeathState.Clear();
         }
-
-
-        // Player is in game if the build index is greater than 5 (assuming build index 0-5 are non-game scenes)
-        if (buildIndex > 6 && !SharedData.IsInLobby && !SharedData.IsInMainMenu) { SharedData.IsInGame = true; }
 
         if (SharedData.IsInMainMenu && !Loaded)
         {
@@ -99,7 +103,7 @@ public class Initializer
             CoroutineStarted = true;
             await Task.Delay(1000);
 
-            while (SharedData.Player == null)
+            while (SharedData.Player == null && SharedData.IsInGame)
             {
                 GameObject player = Il2Cpp.GameManager.instance.mainPlayer;
 
